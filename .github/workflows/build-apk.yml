@@ -26,7 +26,7 @@ jobs:
 
       - name: Install web dependencies and build dist/
         run: |
-          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --legacy-peer-deps
           npm run build
 
       - name: Copy built web assets into Android offline fallback assets
@@ -40,6 +40,12 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
 
       - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
